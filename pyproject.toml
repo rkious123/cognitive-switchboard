@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cognitive-switchboard"
+version = "0.1.0"
+description = "Three-Layer Local AI Router & Zero-Drift Architecture for Obsidian Vaults, Vector DBs, and Multi-Model Stacks"
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [
+    { name = "IronBench Software, LLC" },
+]
+requires-python = ">=3.10"
+keywords = ["local-ai", "router", "obsidian", "lancedb", "onnx", "rag", "air-gap"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy",
+    "pyyaml",
+    "networkx",
+    "lancedb",
+    "onnxruntime",
+    "tokenizers",
+    "huggingface_hub",
+]
+
+[project.scripts]
+switchboard = "switchboard.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["switchboard*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-v"

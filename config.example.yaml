@@ -1,0 +1,67 @@
+# Cognitive Switchboard v0.1 Configuration
+# Three-Layer Local AI Router: Guardrails -> N-Gram Graph -> CPU ONNX INT8 Split-Head
+
+vault_path: "./vault"
+lancedb_path: "./data/lancedb"
+few_shot_db_path: "./data/switchboard_cache"
+model_cache_dir: "./data/onnx_models"
+shadow_mode: false
+
+layer1:
+  # Hard air-gap lock: any query or resolved note under these folders/tags is FORCED local-only.
+  global_air_gap: false
+  private_folders:
+    - "/finances"
+    - "/medical"
+    - "/legal"
+    - "/private"
+  private_tags:
+    - "#confidential"
+    - "#private"
+    - "#airgap"
+    - "#hipaa"
+    - "#pii"
+  air_gap_regexes:
+    - '(?i)\b(ssn|social security|routing number|account number|tax return|medical record)\b'
+    - '(?i)\b(sk-[a-z0-9]{16,}|AIza[0-9A-Za-z\-_]{20,})\b'
+  session_budget_usd: 2.50
+  turn_budget_usd: 0.75
+  max_vram_utilization: 0.90
+  max_queue_depth: 8
+  local_endpoints:
+    - "ollama:qwen3.8:latest"
+    - "ollama:qwen2.5-coder:14b"
+  cloud_endpoints:
+    - "gemini:gemini-2.5-flash"
+  default_local_endpoint: "ollama:qwen3.8:latest"
+  default_cloud_endpoint: "gemini:gemini-2.5-flash"
+
+layer2:
+  max_ngram: 3
+  direct_bypass_confidence: 0.88
+  subgraph_hop_depth: 1
+  max_hint_nodes: 6
+  # Optional explicit domain edges: Node(term) -> Edge(relation) -> Target
+  explicit_edges:
+    - source: "Manual S"
+      relation: "requires"
+      target_type: "vectordb"
+      target: "acca_rules"
+      confidence: 0.95
+
+layer3:
+  encoder_repo: "Xenova/bge-small-en-v1.5"
+  encoder_onnx_file: "onnx/model_int8.onnx"
+  cross_encoder_repo: "Xenova/ms-marco-MiniLM-L-6-v2"
+  cross_encoder_onnx_file: "onnx/model_int8.onnx"
+  enable_cross_encoder: false   # Opt-in tie-breaker for near-duplicate schemas
+  folder_only_layer3: false     # Set true for vaults >1,000 notes (keeps Layer 2 indexing all notes)
+  cpu_threads: 4
+  max_input_chars: 320
+  max_input_tokens: 96
+  obsidian_threshold: 0.42
+  vectordb_threshold: 0.42
+  tie_margin: 0.04
+  tie_top_k: 4
+  few_shot_threshold: 0.82
+  few_shot_boost: 0.18

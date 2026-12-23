@@ -1,0 +1,19 @@
+# Python caches & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+.venv/
+venv/
+.env
+
+# Local models, runtime caches, and generated data
+data/
+
+# Editor / OS clutter
+.DS_Store
+*.swp
+*.tmp
