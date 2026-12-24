@@ -13,6 +13,11 @@ venv/
 # Local models, runtime caches, and generated data
 data/
 
+# Rust build artifacts
+target/
+**/target/
+Cargo.lock
+
 # Editor / OS clutter
 .DS_Store
 *.swp

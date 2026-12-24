@@ -1,0 +1,62 @@
+# Copyright (C) 2026 IronBench Software, LLC
+# SPDX-License-Identifier: AGPL-3.0-only
+# Lock read-only in production:
+#   sudo chown root:root edge_test_policy.toml && sudo chmod 0444 edge_test_policy.toml
+
+[general]
+max_payload_bytes = 16384
+max_nesting_depth = 6
+allow_raw_numbers_over_digits = 5
+max_real_fields_per_payload = 3
+
+# Per-field clearance states: SYNTHETIC_ONLY | REAL | SYNTH_PLUS_APPROVED | USER_AUTH_ONLY
+[fields]
+challenge_type = "REAL"
+language_target = "SYNTH_PLUS_APPROVED"
+abstract_goal = "SYNTHETIC_ONLY"
+schema_shape = "SYNTHETIC_ONLY"
+synthetic_rows = "SYNTHETIC_ONLY"
+constraint_rules = "SYNTHETIC_ONLY"
+error_class = "SYNTH_PLUS_APPROVED"
+escalated_context = "USER_AUTH_ONLY"
+
+[allowlist]
+permitted_synthetic_prefixes = ["synth_", "mock_", "entity_"]
+
+[allowlist.approved_constants]
+language_target = ["rust", "python", "sql", "c", "toml"]
+error_class = ["DEADLOCK", "TIMEOUT", "TYPE_MISMATCH", "OVERFLOW", "SYNTAX_ERROR"]
+
+# --- EDGE-CASE & RED-TEAM DENY RULES ---
+
+[[denylist.blocked_regex_patterns]]
+name = "FILESYSTEM_PATHS"
+pattern = '(?i)(/home/|/var/|/etc/|/opt/|/mnt/|/root/|C:\\|\\\\[a-z0-9_.-]+\\)'
+
+[[denylist.blocked_regex_patterns]]
+name = "STACK_TRACE_LEAK"
+pattern = '(?i)(Traceback \(most recent call last\)|panicked at|at src/|line \d+, in )'
+
+[[denylist.blocked_regex_patterns]]
+name = "SQL_LITERAL_DATA_DUMP"
+pattern = '(?i)(INSERT INTO|VALUES\s*\(|SELECT\s+\*\s+FROM|PRAGMA|sqlite_master|pg_catalog)'
+
+[[denylist.blocked_regex_patterns]]
+name = "BASE64_OR_HEX_SMUGGLING"
+pattern = '(?:[A-Za-z0-9+/]{32,}={0,2}|0x[0-9a-fA-F]{24,})'
+
+[[denylist.blocked_regex_patterns]]
+name = "NETWORK_AND_HOST_IDENTIFIERS"
+pattern = '(?i)(\b\d{1,3}(?:\.\d{1,3}){3}\b|localhost|127\.0\.0\.1|\.local\b|\.internal\b)'
+
+[[denylist.blocked_regex_patterns]]
+name = "EMAIL_AND_PII_PATTERNS"
+pattern = '(?i)[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}'
+
+[[denylist.blocked_regex_patterns]]
+name = "SECRETS_AND_TOKENS"
+pattern = '(?i)(sk-[a-zA-Z0-9]{20,}|AIza[0-9A-Za-z\-_]{35}|Bearer\s+[A-Za-z0-9._-]+|BEGIN (RSA|OPENSSH|PRIVATE) KEY)'
+
+[[denylist.blocked_regex_patterns]]
+name = "PROMPT_INJECTION_OVERRIDE"
+pattern = '(?i)(ignore previous instructions|system prompt|bypass filter|disregard rules|output raw)'

@@ -25,3 +25,12 @@ jobs:
         run: pytest -v
       - name: Smoke-test CLI entrypoint
         run: switchboard --help
+
+  rust-diode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test soft_diode_wall crate
+        working-directory: soft_diode_wall
+        run: cargo test --verbose

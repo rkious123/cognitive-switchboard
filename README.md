@@ -84,6 +84,16 @@ decision = sb.route("compare our field notes on static pressure with HVAC coolin
 print(decision.to_json(indent=2))
 ```
 
+### Rust Outbound Egress Guard (`soft_diode_wall/`)
+
+For deployments that want a compiled Rust egress gate sitting on the outbound end of the router, [soft_diode_wall/](soft_diode_wall/) enforces external read-only TOML rules (per-field clearances, anti-fingerprinting limits, payload/depth ceilings, and red-team regex denylists):
+
+```bash
+cd soft_diode_wall
+cargo test
+cargo run -- edge_test_policy.toml
+```
+
 ## Support & Commercial Licensing
 
 - **Community Support:** GitHub Issues and Discussions are **community-supported** on a best-effort basis.
