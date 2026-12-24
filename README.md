@@ -1,6 +1,6 @@
 # The Cognitive Switchboard
 
-**A Three-Layer, Sub-50ms, Zero-VRAM Local AI Router for Obsidian Vaults, Vector DBs, and Multi-Model Stacks.**
+**A Three-Layer, Sub-50ms, Zero-VRAM Local AI Router for Obsidian Vaults, Vector DBs, and Multi-Model Stacks. With Rust software Diodes**
 
 Licensed under `AGPL-3.0-only` (`Copyright (C) 2026 IronBench Software, LLC`).
 
